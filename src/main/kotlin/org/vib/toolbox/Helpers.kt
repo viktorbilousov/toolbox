@@ -7,7 +7,6 @@ import org.slf4j.LoggerFactory
 import java.awt.Point
 import java.awt.Rectangle
 import java.io.File
-import java.io.Reader
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -149,11 +148,11 @@ val ZoneId.Default : ZoneId get() = ZoneId.systemDefault()
 
 //#################### Classes ####################
 
-infix fun Class<*>.instanceOf(clazz: Class<*>) = clazz.isAssignableFrom(this) || clazz.isAssignableFrom(this.javaPrimitiveTypeToKotlin())
-infix fun Class<*>.isNotInstanceOf(clazz: Class<*>) = !clazz.instanceOf(this)
+infix fun Class<*>.isInstanceOf(clazz: Class<*>) = clazz.isAssignableFrom(this) || clazz.isAssignableFrom(this.javaPrimitiveTypeToKotlin())
+infix fun Class<*>.isNotInstanceOf(clazz: Class<*>) = !this.isInstanceOf(clazz)
 
-infix fun Any.instanceOf(clazz: Class<*>) = clazz.instanceOf(this::class.java)
-infix fun Any.isNotInstanceOf(clazz: Class<*>) = !clazz.instanceOf(this::class.java)
+infix fun Any.isInstanceOf(clazz: Class<*>) = this::class.java.isInstanceOf(clazz)
+infix fun Any.isNotInstanceOf(clazz: Class<*>) = !isInstanceOf(clazz)
 
 @Suppress("UNCHECKED_CAST")
 fun<T: Any> KClass<T>.castObj(obj: Any?): T? {

@@ -9,5 +9,5 @@ abstract class SingleFieldExtractor<IN>(val fieldName: String): IFieldExtractor<
         return mapOf(fieldName to field)
     }
 
-    abstract fun extractField(transaction: IN): String?
+    abstract fun extractField(entry: IN): String?
 }

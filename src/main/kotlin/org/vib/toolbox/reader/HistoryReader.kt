@@ -8,6 +8,9 @@ abstract class HistoryReader : Reader(), IHistoryReader{
         fun ofBuffered(reader: Reader): HistoryBufferedReader{
             return HistoryBufferedReader(reader)
         }
+        fun ofBuffered(string: String): HistoryReader{
+            return HistoryBufferedReader(string.reader())
+        }
     }
 
     protected abstract fun calculateEndBufferReadLimit(readLimit: IHistoryReader.ReadLimit): Int?
