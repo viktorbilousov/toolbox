@@ -491,6 +491,79 @@ class HistoryBufferedReaderRC2Test {
     }
 
     @Test
+    fun `reset into already read text restores hasNext after EOF`() {
+        val reader = readerOf("abcdef")
+        repeat(2) { reader.read() }
+        val mark = reader.markPosition()
+
+        reader.readText() shouldBe "cdef"
+        reader.hasNext() shouldBe false
+
+        reader.resetPosition(mark)
+        reader.hasNext() shouldBe true
+        reader.read().toChar() shouldBe 'c'
+        reader.readText() shouldBe "def"
+        reader.hasNext() shouldBe false
+    }
+
+    @Test
+    fun `reset from EOF across history buffer boundary`() {
+        val reader = readerOf("abcdefghij", 8)
+        repeat(6) { reader.read() }
+        val mark = reader.markPosition()
+        reader.readText() shouldBe "ghij"
+        reader.hasNext() shouldBe false
+
+        reader.resetPosition(mark)
+        reader.markPosition() shouldBe 6L
+        reader.hasPrevious() shouldBe true
+        reader.hasNext() shouldBe true
+        reader.peekNext() shouldBe 'g'
+        reader.read().toChar() shouldBe 'g'
+        reader.read().toChar() shouldBe 'h'
+        reader.hasNext() shouldBe true
+        reader.peekNext() shouldBe 'i'
+        reader.hasPrevious() shouldBe true
+        reader.read().toChar() shouldBe 'i'
+        reader.read().toChar() shouldBe 'j'
+        reader.hasNext() shouldBe false
+    }
+
+    @Test
+    fun `positions remain consistent over repeated EOF and history transitions`() {
+        val reader = readerOf("abcdefghij", 8)
+        repeat(6) { reader.read() }
+        val historyMark = reader.markPosition()
+        repeat(3) { reader.read() }
+        val headMark = reader.markPosition()
+        reader.read() shouldBe 'j'.code
+        reader.read() shouldBe -1
+        val endMark = reader.markPosition()
+
+        repeat(2) {
+            reader.resetPosition(historyMark)
+            reader.markPosition() shouldBe 6L
+            reader.peekCurrent() shouldBe 'f'
+            reader.peekNext() shouldBe 'g'
+            reader.hasNext() shouldBe true
+            reader.markPosition() shouldBe historyMark
+            reader.readText() shouldBe "ghij"
+            reader.markPosition() shouldBe endMark
+            reader.hasNext() shouldBe false
+
+            reader.resetPosition(headMark)
+            reader.markPosition() shouldBe 9L
+            reader.peekCurrent() shouldBe 'i'
+            reader.peekNext() shouldBe 'j'
+            reader.hasPrevious() shouldBe true
+            reader.read() shouldBe 'j'.code
+            reader.read() shouldBe -1
+            reader.markPosition() shouldBe endMark
+            reader.hasNext() shouldBe false
+        }
+    }
+
+    @Test
     fun `multiple resets to same mark should be idempotent`() {
         val reader = readerOf("hello")
 

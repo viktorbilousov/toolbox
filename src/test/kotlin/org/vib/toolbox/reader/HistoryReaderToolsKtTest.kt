@@ -122,5 +122,21 @@ class HistoryReaderToolsKtTest {
         reader.readToLineBreak() shouldBe "dddd"
     }
 
+    @Test
+    fun `readToLineBreak rereads unterminated final line after reset from EOF`() {
+        for (lineBreak in listOf("\n", "\r\n")) {
+            val reader = readerOf("first${lineBreak}final")
+            reader.readToLineBreak() shouldBe "first"
+            val mark = reader.markPosition()
+
+            reader.readToLineBreak() shouldBe "final"
+            reader.hasNext() shouldBe false
+            reader.resetPosition(mark)
+            reader.hasNext() shouldBe true
+            reader.readToLineBreak() shouldBe "final"
+            reader.hasNext() shouldBe false
+        }
+    }
+
 
 }
