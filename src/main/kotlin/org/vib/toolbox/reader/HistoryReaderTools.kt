@@ -4,7 +4,8 @@ import java.io.Reader
 
 fun IHistoryReader.readToLineBreak(matchPosition: MatchPosition = MatchPosition.AFTER, trimmed: Boolean = true, readLimit: IHistoryReader.ReadLimit = IHistoryReader.ReadLimit.UNLIMITED): String? {
     if(matchPosition == MatchPosition.AFTER && trimmed){
-        val res =  readTo('\n', '\r', matchPosition = MatchPosition.BEFORE, readLimit = readLimit, nullIfNotFound = true)
+        if(!hasNext()) return null
+        val res =  readTo('\n', '\r', matchPosition = MatchPosition.BEFORE, readLimit = readLimit, nullIfNotFound = false)
         if(peekNext() == '\r') {
             goForward()
         }
