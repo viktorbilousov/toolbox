@@ -206,6 +206,8 @@ open class HistoryBufferedReader(
     }
 
     override fun hasNext(): Boolean {
+        // after a reset into the history there are always already-read chars ahead, even if EOF was reached
+        if (historyRelativePosition > 0) return true
         if (endReached) return false
 
         val absolutePosition = pos - historyRelativePosition
